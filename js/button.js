@@ -1,5 +1,5 @@
 /* ========================================================================
- * Bootstrap: button.js v3.4.3
+ * Bootstrap: button.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#buttons
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -183,7 +183,7 @@
     this.isLoading = false
   }
 
-  Button.VERSION  = '3.4.3'
+  Button.VERSION  = '3.4.4'
 
   Button.DEFAULTS = {
     loadingText: 'loading...'

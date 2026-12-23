@@ -1,5 +1,5 @@
 /* ========================================================================
- * Bootstrap: alert.js v3.4.3
+ * Bootstrap: alert.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#alerts
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -18,7 +18,7 @@
     $(el).on('click', dismiss, this.close)
   }
 
-  Alert.VERSION = '3.4.3'
+  Alert.VERSION = '3.4.4'
 
   Alert.TRANSITION_DURATION = 150
 

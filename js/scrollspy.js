@@ -1,5 +1,5 @@
 /* ========================================================================
- * Bootstrap: scrollspy.js v3.4.3
+ * Bootstrap: scrollspy.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#scrollspy
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -28,7 +28,7 @@
     this.process()
   }
 
-  ScrollSpy.VERSION  = '3.4.3'
+  ScrollSpy.VERSION  = '3.4.4'
 
   ScrollSpy.DEFAULTS = {
     offset: 10

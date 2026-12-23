@@ -1,5 +1,5 @@
 /* ========================================================================
- * Bootstrap: affix.js v3.4.3
+ * Bootstrap: affix.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#affix
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -30,7 +30,7 @@
     this.checkPosition()
   }
 
-  Affix.VERSION  = '3.4.3'
+  Affix.VERSION  = '3.4.4'
 
   Affix.RESET    = 'affix affix-top affix-bottom'
 
