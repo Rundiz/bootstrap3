@@ -1,5 +1,5 @@
 /* ========================================================================
- * Bootstrap: dropdown.js v3.4.3
+ * Bootstrap: dropdown.js v3.4.4
  * https://getbootstrap.com/docs/3.4/javascript/#dropdowns
  * ========================================================================
  * Copyright 2011-2019 Twitter, Inc.
@@ -19,16 +19,21 @@
     $(element).on('click.bs.dropdown', this.toggle)
   }
 
-  Dropdown.VERSION = '3.4.3'
+  Dropdown.VERSION = '3.4.4'
 
   function getParent($this) {
     var selector = $this.attr('data-target')
 
     if (!selector) {
       selector = $this.attr('href')
+      if (selector && /#[A-Za-z]/.test(selector)) {
+        selector = selector.slice(selector.indexOf('#'))
+      } else {
+        selector = null
+      }
     }
 
-    var $parent = selector !== '#' ? $(document).find(selector) : null
+    var $parent = selector && selector !== '#' ? $(document).find(selector) : null
 
     return $parent && $parent.length ? $parent : $this.parent()
   }
