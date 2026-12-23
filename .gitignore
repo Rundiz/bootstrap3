@@ -1,4 +1,5 @@
 # Ignore docs files
+/.agents_security_scan/
 /.bundle/
 /_gh_pages/
 /_site/
