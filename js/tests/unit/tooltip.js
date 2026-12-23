@@ -1701,4 +1701,32 @@ $(function () {
 
     assert.strictEqual(tooltip.options.sanitize, true)
   })
+
+  QUnit.test('should safely sanitize html containing DOM clobbering form elements', function (assert) {
+    assert.expect(3)
+
+    var $trigger = $('<a href="#" rel="tooltip" data-trigger="click" title="Another tooltip"/>')
+      .appendTo('#qunit-fixture')
+      .bootstrapTooltip({
+        template: '<div><form><input name="nodeName"><input name="parentNode"><input name="attributes"></form><span>Safe</span></div>'
+      })
+
+    var tooltip = $trigger.data('bs.tooltip')
+    assert.strictEqual(tooltip.options.template.indexOf('<form'), -1, 'disallowed clobbering form is removed')
+    assert.ok(tooltip.options.template.indexOf('Safe') !== -1, 'safe sibling element is preserved')
+
+    var $triggerCustom = $('<a href="#" rel="tooltip" data-trigger="click" title="Another tooltip"/>')
+      .appendTo('#qunit-fixture')
+      .bootstrapTooltip({
+        template: '<div><form onsubmit="alert(1)"><input name="attributes"><input name="removeAttribute"></form></div>',
+        whiteList: {
+          div: [],
+          form: ['action'],
+          input: ['name']
+        }
+      })
+
+    var customTooltip = $triggerCustom.data('bs.tooltip')
+    assert.strictEqual(customTooltip.options.template.indexOf('onsubmit'), -1, 'disallowed attribute removed even when form attributes property is clobbered')
+  })
 })

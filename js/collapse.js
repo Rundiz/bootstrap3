@@ -17,8 +17,10 @@
   var Collapse = function (element, options) {
     this.$element      = $(element)
     this.options       = $.extend({}, Collapse.DEFAULTS, options)
-    this.$trigger      = $('[data-toggle="collapse"][href="#' + element.id + '"],' +
-                           '[data-toggle="collapse"][data-target="#' + element.id + '"]')
+    this.$trigger = $('[data-toggle="collapse"]').filter(function () {
+      var $trigger = $(this)
+      return $trigger.attr('href') === '#' + element.id || $trigger.attr('data-target') === '#' + element.id
+    })
     this.transitioning = null
 
     if (this.options.parent) {
@@ -137,13 +139,20 @@
   }
 
   Collapse.prototype.getParent = function () {
-    return $(document).find(this.options.parent)
-      .find('[data-toggle="collapse"][data-parent="' + this.options.parent + '"]')
+    var parent = this.options.parent
+    var $parent = $(document).find(parent)
+
+    $parent
+      .find('[data-toggle="collapse"]')
+      .filter(function () {
+        return $(this).attr('data-parent') === parent
+      })
       .each($.proxy(function (i, element) {
         var $element = $(element)
         this.addAriaAndCollapsedClass(getTargetFromTrigger($element), $element)
       }, this))
-      .end()
+
+    return $parent
   }
 
   Collapse.prototype.addAriaAndCollapsedClass = function ($element, $trigger) {
@@ -156,7 +165,6 @@
   }
 
   function getTargetFromTrigger($trigger) {
-    var href
     var target = $trigger.attr('data-target') || $trigger.attr('href')
 
     return $(document).find(target)

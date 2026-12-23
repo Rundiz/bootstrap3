@@ -444,4 +444,11 @@ $(function () {
       })
       .bootstrapCollapse('show')
   })
+
+  QUnit.test('should handle special characters in element id without selector syntax errors', function (assert) {
+    assert.expect(1)
+    var $el = $('<div id="collapse&quot;test" class="collapse"/>').appendTo('#qunit-fixture')
+    $el.bootstrapCollapse({ toggle: false })
+    assert.ok($el.data('bs.collapse'), 'collapse initialized safely with quotes in id')
+  })
 })

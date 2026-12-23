@@ -335,4 +335,31 @@ $(function () {
       .bootstrapPopover('show')
   })
 
+  QUnit.test('should sanitize non-DOM non-string content such as arrays when html is enabled', function (assert) {
+    assert.expect(3)
+    var done = assert.async()
+
+    var $popover = $('<a href="#">@test</a>')
+      .appendTo('#qunit-fixture')
+      .bootstrapPopover({
+        html: true,
+        title: 'Test',
+        content: function () {
+          return ['<img src="x" onerror="window.__bsPopoverXss=1"><span>Safe</span>']
+        }
+      })
+      .on('shown.bs.popover', function () {
+        var html = $('.popover .popover-content').html()
+        assert.strictEqual(html.indexOf('onerror'), -1, 'event handler attribute is removed from array content')
+        assert.ok(html.indexOf('Safe') !== -1, 'safe content is preserved')
+        assert.strictEqual(window.__bsPopoverXss, undefined, 'xss payload did not execute')
+        $popover.bootstrapPopover('hide')
+      })
+      .on('hidden.bs.popover', function () {
+        done()
+      })
+
+    $popover.bootstrapPopover('show')
+  })
+
 })

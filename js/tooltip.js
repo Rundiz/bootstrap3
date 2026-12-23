@@ -64,7 +64,7 @@
    *
    * Shoutout to Angular 7 https://github.com/angular/angular/blob/7.2.4/packages/core/src/sanitization/url_sanitizer.ts
    */
-  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi
+  var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/i
 
   /**
    * A pattern that matches safe data URLs. Only matches image, video and audio types.
@@ -73,12 +73,45 @@
    */
   var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+/]+=*$/i
 
+  var NativeDOMParser = window.DOMParser
+  var nodeNameDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'nodeName')
+  var parentNodeDescriptor = Object.getOwnPropertyDescriptor && window.Node && Object.getOwnPropertyDescriptor(window.Node.prototype, 'parentNode')
+  var attributesDescriptor = Object.getOwnPropertyDescriptor && window.Element && Object.getOwnPropertyDescriptor(window.Element.prototype, 'attributes')
+  var attrNameDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'name')
+  var attrValueDescriptor = Object.getOwnPropertyDescriptor && window.Attr && Object.getOwnPropertyDescriptor(window.Attr.prototype, 'value')
+  var nativeRemoveChild = window.Node && window.Node.prototype.removeChild
+  var nativeRemoveAttribute = window.Element && window.Element.prototype.removeAttribute
+
+  function getNodeName(el) {
+    var name = nodeNameDescriptor && nodeNameDescriptor.get ? nodeNameDescriptor.get.call(el) : el.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getParentNode(el) {
+    return parentNodeDescriptor && parentNodeDescriptor.get ? parentNodeDescriptor.get.call(el) : el.parentNode
+  }
+
+  function getAttributes(el) {
+    return attributesDescriptor && attributesDescriptor.get ? attributesDescriptor.get.call(el) : el.attributes
+  }
+
+  function getAttrName(attr) {
+    var name = attrNameDescriptor && attrNameDescriptor.get ? attrNameDescriptor.get.call(attr) : attr.nodeName
+    return String(name).toLowerCase()
+  }
+
+  function getAttrValue(attr) {
+    var value = attrValueDescriptor && attrValueDescriptor.get ? attrValueDescriptor.get.call(attr) : attr.nodeValue
+    return value == null ? '' : String(value)
+  }
+
   function allowedAttribute(attr, allowedAttributeList) {
-    var attrName = attr.nodeName.toLowerCase()
+    var attrName = getAttrName(attr)
 
     if ($.inArray(attrName, allowedAttributeList) !== -1) {
       if ($.inArray(attrName, uriAttrs) !== -1) {
-        return Boolean(attr.nodeValue.match(SAFE_URL_PATTERN) || attr.nodeValue.match(DATA_URL_PATTERN))
+        var attrValue = getAttrValue(attr)
+        return Boolean(attrValue.match(SAFE_URL_PATTERN) || attrValue.match(DATA_URL_PATTERN))
       }
 
       return true
@@ -99,6 +132,14 @@
   }
 
   function sanitizeHtml(unsafeHtml, whiteList, sanitizeFn) {
+    if (unsafeHtml == null) {
+      return ''
+    }
+
+    if (typeof unsafeHtml !== 'string') {
+      unsafeHtml = String(unsafeHtml)
+    }
+
     if (unsafeHtml.length === 0) {
       return unsafeHtml
     }
@@ -107,28 +148,44 @@
       return sanitizeFn(unsafeHtml)
     }
 
-    var createdDocument = document.implementation.createHTMLDocument('sanitization')
-    createdDocument.body.innerHTML = unsafeHtml
+    var createdDocument
+    if (typeof NativeDOMParser === 'function') {
+      createdDocument = new NativeDOMParser().parseFromString(unsafeHtml, 'text/html')
+    } else if (document.implementation && typeof document.implementation.createHTMLDocument === 'function') {
+      createdDocument = document.implementation.createHTMLDocument('sanitization')
+      createdDocument.body.innerHTML = unsafeHtml
+    } else {
+      return ''
+    }
 
-    var whitelistKeys = $.map(whiteList, function (el, i) { return i })
-    var elements = $(createdDocument.body).find('*')
+    if (!createdDocument || !createdDocument.body) {
+      return ''
+    }
+
+    var whitelistKeys = Object.keys(whiteList)
+    var elements = [].slice.call(createdDocument.body.querySelectorAll('*'))
 
     for (var i = 0, len = elements.length; i < len; i++) {
       var el = elements[i]
-      var elName = el.nodeName.toLowerCase()
+      var elName = getNodeName(el)
 
       if ($.inArray(elName, whitelistKeys) === -1) {
-        el.parentNode.removeChild(el)
+        var parent = getParentNode(el)
+        if (parent) {
+          nativeRemoveChild.call(parent, el)
+        }
 
         continue
       }
 
-      var attributeList = $.map(el.attributes, function (el) { return el })
-      var whitelistedAttributes = [].concat(whiteList['*'] || [], whiteList[elName] || [])
+      var attributeList = [].slice.call(getAttributes(el))
+      var ownGlobalAttrs = Object.prototype.hasOwnProperty.call(whiteList, '*') && whiteList['*'] ? whiteList['*'] : []
+      var ownElementAttrs = Object.prototype.hasOwnProperty.call(whiteList, elName) && whiteList[elName] ? whiteList[elName] : []
+      var whitelistedAttributes = [].concat(ownGlobalAttrs, ownElementAttrs)
 
       for (var j = 0, len2 = attributeList.length; j < len2; j++) {
         if (!allowedAttribute(attributeList[j], whitelistedAttributes)) {
-          el.removeAttribute(attributeList[j].nodeName)
+          nativeRemoveAttribute.call(el, getAttrName(attributeList[j]))
         }
       }
     }

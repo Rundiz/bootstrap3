@@ -175,16 +175,18 @@
   // CAROUSEL PLUGIN DEFINITION
   // ==========================
 
+  var ALLOWED_ACTIONS = ['next', 'prev', 'pause', 'cycle']
+
   function Plugin(option) {
     return this.each(function () {
-      var $this   = $(this)
-      var data    = $this.data('bs.carousel')
+      var $this = $(this)
+      var data = $this.data('bs.carousel')
       var options = $.extend({}, Carousel.DEFAULTS, $this.data(), typeof option == 'object' && option)
-      var action  = typeof option == 'string' ? option : options.slide
+      var action = typeof option == 'string' ? option : options.slide
 
       if (!data) $this.data('bs.carousel', (data = new Carousel(this, options)))
       if (typeof option == 'number') data.to(option)
-      else if (action) data[action]()
+      else if (action && $.inArray(action, ALLOWED_ACTIONS) !== -1) data[action]()
       else if (options.interval) data.pause().cycle()
     })
   }

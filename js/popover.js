@@ -46,19 +46,19 @@
     var content = this.getContent()
 
     if (this.options.html) {
-      var typeContent = typeof content
+      var isDomOrJquery = (content instanceof $) || (window.Node && content instanceof window.Node)
 
       if (this.options.sanitize) {
         title = this.sanitizeHtml(title)
 
-        if (typeContent === 'string') {
+        if (!isDomOrJquery) {
           content = this.sanitizeHtml(content)
         }
       }
 
       $tip.find('.popover-title').html(title)
       $tip.find('.popover-content').children().detach().end()[
-        typeContent === 'string' ? 'html' : 'append'
+        isDomOrJquery ? 'append' : 'html'
       ](content)
     } else {
       $tip.find('.popover-title').text(title)

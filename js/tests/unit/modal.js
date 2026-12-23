@@ -463,4 +463,41 @@ $(function () {
       })
       .bootstrapModal('show')
   })
+
+  QUnit.test('should only load same-origin urls when remote option is provided', function (assert) {
+    assert.expect(4)
+    var origLoad = $.fn.load
+    var loadedUrls = []
+
+    $.fn.load = function (url) {
+      loadedUrls.push(url)
+      return this
+    }
+
+    try {
+      $('<div class="modal"><div class="modal-content"/></div>')
+        .appendTo('#qunit-fixture')
+        .bootstrapModal({ show: false, remote: 'https://example.invalid/evil.html' })
+
+      $('<div class="modal"><div class="modal-content"/></div>')
+        .appendTo('#qunit-fixture')
+        .bootstrapModal({ show: false, remote: '//example.invalid/evil.html' })
+
+      $('<div class="modal"><div class="modal-content"/></div>')
+        .appendTo('#qunit-fixture')
+        .bootstrapModal({ show: false, remote: ['javascript', 'alert(1)'].join(':') })
+
+      assert.strictEqual(loadedUrls.length, 0, 'cross-origin and non-http remote urls are blocked')
+
+      $('<div class="modal"><div class="modal-content"/></div>')
+        .appendTo('#qunit-fixture')
+        .bootstrapModal({ show: false, remote: '/same-origin-modal.html #content' })
+
+      assert.strictEqual(loadedUrls.length, 1, 'same-origin remote url is allowed')
+      assert.strictEqual(loadedUrls[0], '/same-origin-modal.html #content', 'same-origin url with fragment selector passed to load')
+      assert.ok(true, 'remote origin check completed without errors')
+    } finally {
+      $.fn.load = origLoad
+    }
+  })
 })

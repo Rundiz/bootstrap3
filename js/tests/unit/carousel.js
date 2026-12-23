@@ -715,4 +715,25 @@ $(function () {
       .bootstrapCarousel('prev')
     assert.strictEqual($carousel.find('.item.active').attr('id'), 'one', 'carousel did not wrap around and stayed on 1st slide')
   })
+
+  QUnit.test('should ignore disallowed action names passed via slide option', function (assert) {
+    assert.expect(1)
+    var Carousel = $.fn.bootstrapCarousel.Constructor
+    var origKeydown = Carousel.prototype.keydown
+    var keydownCalled = false
+
+    Carousel.prototype.keydown = function () {
+      keydownCalled = true
+    }
+
+    try {
+      $('<div class="carousel"/>')
+        .appendTo('#qunit-fixture')
+        .bootstrapCarousel({ slide: 'keydown', interval: false })
+
+      assert.strictEqual(keydownCalled, false, 'disallowed method keydown was not invoked')
+    } finally {
+      Carousel.prototype.keydown = origKeydown
+    }
+  })
 })

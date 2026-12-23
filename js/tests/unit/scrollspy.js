@@ -275,4 +275,27 @@ $(function () {
       .then(function () { done() })
   })
 
+  QUnit.test('should safely handle quotes in target href without selector syntax errors', function (assert) {
+    assert.expect(1)
+    var navbarHtml =
+        '<nav id="nav-quote" class="navbar">'
+      + '<ul class="nav">'
+      + '<li id="li-quote"><a href="#sec-1">Section</a></li>'
+      + '</ul>'
+      + '</nav>'
+    var contentHtml =
+        '<div class="content" style="overflow: auto; height: 50px">'
+      + '<div id="sec-1" style="height: 100px;">Section 1</div>'
+      + '</div>'
+
+    $(navbarHtml).appendTo('#qunit-fixture')
+    var $content = $(contentHtml)
+      .appendTo('#qunit-fixture')
+      .bootstrapScrollspy({ offset: 0, target: '#nav-quote' })
+
+    var spy = $content.data('bs.scrollspy')
+    spy.activate('#sec-1"]')
+    assert.ok(true, 'activate with quote characters did not throw selector error')
+  })
+
 })

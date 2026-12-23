@@ -165,4 +165,20 @@ $(function () {
     assert.ok($btn2.find('input').prop('checked'), 'btn2 is checked')
   })
 
+  QUnit.test('should sanitize html in data-loading-text while preserving safe markup', function (assert) {
+    assert.expect(4)
+    var done = assert.async()
+    var $btn = $('<button class="btn" data-loading-text="<span class=\'glyphicon glyphicon-refresh\'></span> Loading...<img src=\'x\' onerror=\'window.__bsBtnXss=1\'><script>window.__bsBtnXss=1</script>">Submit</button>')
+
+    $btn.bootstrapButton('loading')
+    setTimeout(function () {
+      var html = $btn.html()
+      assert.ok(html.indexOf('glyphicon-refresh') !== -1, 'safe span markup is preserved')
+      assert.strictEqual(html.indexOf('onerror'), -1, 'event handler attribute is removed')
+      assert.strictEqual(html.indexOf('<script'), -1, 'script tag is removed')
+      assert.strictEqual(window.__bsBtnXss, undefined, 'xss payload did not execute')
+      done()
+    }, 0)
+  })
+
 })

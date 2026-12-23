@@ -13,6 +13,25 @@
   // MODAL CLASS DEFINITION
   // ======================
 
+  function isSameOriginUrl(url) {
+    if (typeof url !== 'string') {
+      return false
+    }
+
+    var remoteUrl = url.replace(/^\s+/, '').split(/\s+/)[0]
+    if (!remoteUrl) {
+      return false
+    }
+
+    try {
+      var parsed = new window.URL(remoteUrl, window.location.href)
+      return parsed.origin === window.location.origin &&
+        (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+    } catch (err) {
+      return false
+    }
+  }
+
   var Modal = function (element, options) {
     this.options = options
     this.$body = $(document.body)
@@ -25,7 +44,7 @@
     this.ignoreBackdropClick = false
     this.fixedContent = '.navbar-fixed-top, .navbar-fixed-bottom'
 
-    if (this.options.remote) {
+    if (this.options.remote && isSameOriginUrl(this.options.remote)) {
       this.$element
         .find('.modal-content')
         .load(this.options.remote, $.proxy(function () {

@@ -55,9 +55,9 @@
     this.$body
       .find(this.selector)
       .map(function () {
-        var $el   = $(this)
-        var href  = $el.data('target') || $el.attr('href')
-        var $href = /^#./.test(href) && $(href)
+        var $el = $(this)
+        var href = $el.data('target') || $el.attr('href')
+        var $href = /^#./.test(href) && $(document).find(href)
 
         return ($href
           && $href.length
@@ -106,25 +106,25 @@
 
     this.clear()
 
-    var selector = this.selector +
-      '[data-target="' + target + '"],' +
-      this.selector + '[href="' + target + '"]'
-
-    var active = $(selector)
+    var $active = $(document).find(this.selector)
+      .filter(function () {
+        var $el = $(this)
+        return $el.attr('data-target') === target || $el.data('target') === target || $el.attr('href') === target
+      })
       .parents('li')
       .addClass('active')
 
-    if (active.parent('.dropdown-menu').length) {
-      active = active
+    if ($active.parent('.dropdown-menu').length) {
+      $active = $active
         .closest('li.dropdown')
         .addClass('active')
     }
 
-    active.trigger('activate.bs.scrollspy')
+    $active.trigger('activate.bs.scrollspy')
   }
 
   ScrollSpy.prototype.clear = function () {
-    $(this.selector)
+    $(document).find(this.selector)
       .parentsUntil(this.options.target, '.active')
       .removeClass('active')
   }
